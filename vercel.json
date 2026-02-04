@@ -1,0 +1,68 @@
+{
+  "env": {
+    "TUYA_ID": "@tuya_id",
+    "TUYA_SECRET": "@tuya_secret",
+    "TUYA_DEVICE": "@tuya_device",
+    "DEBUG": "false"
+  },
+  "functions": {
+    "api/control.js": {
+      "maxDuration": 30,
+      "memory": 512
+    },
+    "api/scheduler.js": {
+      "maxDuration": 30,
+      "memory": 512
+    },
+    "api/savehours.js": {
+      "maxDuration": 30,
+      "memory": 128
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/scheduler",
+      "schedule": "0 * * * *",
+      "description": "Exécute la planification chaque heure"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/docs",
+      "destination": "/README.md",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.)*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=60, stale-while-revalidate=300"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ]
+}

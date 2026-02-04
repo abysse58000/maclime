@@ -1,0 +1,52 @@
+{
+  "name": "myairton-connect-v2",
+  "version": "2.0.0",
+  "description": "PWA moderne pour contrôler votre climatiseur Airton via Tuya Cloud API",
+  "homepage": "https://clim-airton.vercel.app",
+  "author": "Mikefri",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "jest",
+    "lint": "eslint pages/ --fix",
+    "format": "prettier --write \"pages/**/*.{js,json,css,html}\"",
+    "vercel-build": "next build"
+  },
+  "dependencies": {
+    "next": "^14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@tuya/tuya-connector-nodejs": "^1.13.0",
+    "@vercel/kv": "^0.2.4"
+  },
+  "devDependencies": {
+    "eslint": "^8.50.0",
+    "eslint-config-next": "^14.0.0",
+    "prettier": "^3.0.0",
+    "@testing-library/react": "^14.0.0",
+    "jest": "^29.7.0",
+    "@testing-library/jest-dom": "^6.1.0"
+  },
+  "keywords": [
+    "tuya",
+    "smart-home",
+    "air-conditioner",
+    "airton",
+    "pwa",
+    "next.js",
+    "vercel"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/votre-username/myairton-connect-v2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/votre-username/myairton-connect-v2/issues"
+  }
+}

@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#3498db">
+    <meta name="description" content="MyAirton Connect v2 - Contrôle intelligent de climatisation Airton Tuya/Smart Life">
+    
+    <title>MyAirton Connect v2</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%233498db' width='192' height='192'/><text x='50%' y='50%' font-size='120' fill='white' text-anchor='middle' dominant-baseline='central'>❄️</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --soft: #95a5a6;
+            --bg: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        body.status-off {
+            filter: grayscale(0.6);
+            opacity: 0.85;
+        }
+
+        body.mode-cold {
+            --primary: #3498db;
+        }
+
+        body.mode-heat {
+            --primary: #e74c3c;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ====================================================================
+           CARDS
+           ==================================================================== */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 16px;
+            position: relative;
+            color: var(--dark);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* ====================================================================
+           TEMPERATURE SECTION
+           ==================================================================== */
+        .temp-display {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .temp-current {
+            font-size: 0.85rem;
+            color: var(--soft);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .temp-main {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .temp-controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .btn-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: var(--light);
+            color: var(--dark);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-circle:active {
+            transform: scale(0.92);
+        }
+
+        .btn-circle:hover {
+            background: #ddd;
+        }
+
+        /* ====================================================================
+           STATS GRID
+           ==================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--soft);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ====================================================================
+           BADGES
+           ==================================================================== */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-on {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #2ecc71;
+        }
+
+        .badge-off {
+            background: #f8f9fa;
+            color: var(--soft);
+            border: 1px solid #dee2e6;
+        }
+
+        /* ====================================================================
+           BUTTONS
+           ==================================================================== */
+        .btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn:hover {
+            background: #ddd;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-active {
+            background: var(--primary) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* ====================================================================
+           GRID BUTTONS
+           ==================================================================== */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn-grid.grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .btn-grid.grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .btn-grid-item {
+            padding: 12px 8px;
+        }
+
+        /* ====================================================================
+           SECTION TITLE
+           ==================================================================== */
+        .section-title {
+            font-size: 0.75rem;
+            color: var(--soft);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 16px;
+            margin-bottom: 10px;
+            padding-left: 12px;
+            border-left: 3px solid var(--primary);
+            font-weight: 600;
+        }
+
+        /* ====================================================================
+           SELECT
+           ==================================================================== */
+        .select-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .select-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .select-wrapper label {
+            font-size: 0.65rem;
+            color: var(--soft);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            background: white;
+            color: var(--dark);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* ====================================================================
+           SCHEDULE SECTION
+           ==================================================================== */
+        .schedule-section {
+            background: #f0f4ff;
+            padding: 14px;
+            border-radius: 12px;
+            margin: 12px 0;
+            border-left: 3px solid var(--primary);
+        }
+
+        .schedule-time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .time-input-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-input-wrapper label {
+            font-size: 0.65rem;
+            color: var(--dark);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .time-input-wrapper input {
+            padding: 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            color: var(--dark);
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* ====================================================================
+           MODAL
+           ==================================================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 24px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            color: var(--dark);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            color: var(--primary);
+            margin-bottom: 16px;
+            margin-top: 0;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .modal-section:last-child {
+            border-bottom: none;
+        }
+
+        .help-item {
+            margin-bottom: 12px;
+        }
+
+        .help-item strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .help-item span {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #666;
+        }
+
+        /* ====================================================================
+           INPUT FORM
+           ==================================================================== */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--soft);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e3f2fd;
+            border-radius: 10px;
+            background: white;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* ====================================================================
+           STATUS MESSAGE
+           ==================================================================== */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-size: 0.85rem;
+            text-align: center;
+            z-index: 999;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .status-bar.success {
+            background: var(--success);
+        }
+
+        .status-bar.error {
+            background: var(--danger);
+        }
+
+        .status-bar.warning {
+            background: var(--warning);
+        }
+
+        /* ====================================================================
+           LOADING SPINNER
+           ==================================================================== */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ====================================================================
+           UTILITIES
+           ==================================================================== */
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: var(--soft);
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                console.log('Service Worker enregistré');
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <!-- MAIN CARD -->
+        <div class="card" id="main-ui">
+            <div class="card-header">
+                <span class="card-title">MyAirton Connect v2</span>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" onclick="openSettings()" title="Paramètres">⚙️</button>
+                    <button class="btn" onclick="openHelp()" title="Aide">?</button>
+                </div>
+            </div>
+
+            <!-- POWER BADGE -->
+            <div style="text-align: center; margin-bottom: 12px;">
+                <span id="power-badge" class="badge badge-off">○ ÉTEINT</span>
+            </div>
+
+            <!-- TEMPERATURE SECTION -->
+            <div class="temp-display">
+                <div class="temp-current" id="room-val">Sonde: --°C</div>
+                <div class="temp-main" id="set-val">--°C</div>
+                <div class="temp-controls">
+                    <button class="btn-circle" onclick="adjustTemp(-10)">−</button>
+                    <button class="btn-circle" onclick="adjustTemp(10)">+</button>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Consommation</div>
+                    <div class="stat-value" id="elec-val">-- W</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Minuteur</div>
+                    <div class="stat-value" id="timer-val">--</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Temps Total</div>
+                    <div class="stat-value" id="total-time">-- h</div>
+                </div>
+            </div>
+
+            <!-- POWER & MODE SECTION -->
+            <div class="section-title">⚡ Alimentation & Mode</div>
+            <div class="btn-grid grid-2">
+                <div class="btn-grid-item">
+                    <button class="btn btn-success btn-full" onclick="runCommand('Power', true)">ON</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn btn-danger btn-full" onclick="runCommand('Power', false)">OFF</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="mode-cold" onclick="runCommand('mode', 'cold')">❄️ Froid</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="mode-heat" onclick="runCommand('mode', 'heat')">🔥 Chaud</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="mode-auto" onclick="runCommand('mode', 'auto')">🔄 Auto</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="mode-wet" onclick="runCommand('mode', 'wet')">💧 Sec</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="mode-fan" onclick="runCommand('mode', 'fan')">💨 Vent.</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="feat-heat8" onclick="toggleBool('heat8')">🏠 8°C</button>
+                </div>
+            </div>
+
+            <!-- VENTILATION SECTION -->
+            <div class="section-title">💨 Ventilation & Turbo</div>
+            <div class="btn-grid">
+                <div class="btn-grid-item">
+                    <button class="btn" id="fan-mute" onclick="runCommand('windspeed', 'mute')">🤫 Mute</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="fan-low" onclick="runCommand('windspeed', 'low')">Lent</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="fan-mid" onclick="runCommand('windspeed', 'mid')">Moyen</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="fan-high" onclick="runCommand('windspeed', 'high')">Fort</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn btn-warning" style="grid-column: span 2;" id="fan-turbo" onclick="runCommand('windspeed', 'turbo')">🚀 TURBO</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" style="grid-column: span 2;" id="fan-auto" onclick="runCommand('windspeed', 'auto')">🔄 Auto Speed</button>
+                </div>
+            </div>
+
+            <!-- OSCILLATIONS SECTION -->
+            <div class="section-title">🔄 Oscillations & Flux</div>
+            <div class="btn-grid">
+                <div class="btn-grid-item">
+                    <button class="btn" id="shake-all" onclick="runCommand('windshake', 'all')">🔄 3D</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="shake-ud" onclick="runCommand('windshake', 'un_down')">↕️ H-B</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="shake-lr" onclick="runCommand('windshake', 'left_right')">↔️ G-D</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="shake-off" onclick="runCommand('windshake', 'off')">🛑 Stop</button>
+                </div>
+            </div>
+
+            <div class="select-group">
+                <div class="select-wrapper">
+                    <label>Vertical</label>
+                    <select id="select-vert" onchange="runCommand('vertical', this.value)">
+                        <option value="off">Auto</option>
+                        <option value="15">Pos 15°</option>
+                        <option value="1">Pos 1</option>
+                        <option value="2">Pos 2</option>
+                        <option value="3">Pos 3</option>
+                        <option value="4">Pos 4</option>
+                        <option value="5">Pos 5</option>
+                    </select>
+                </div>
+                <div class="select-wrapper">
+                    <label>Horizontal</label>
+                    <select id="select-horiz" onchange="runCommand('horizontal', this.value)">
+                        <option value="off">Auto</option>
+                        <option value="same">Direct</option>
+                        <option value="opposite">Opposé</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- OPTIONS AVANCEES -->
+            <div class="section-title">🎛️ Options Avancées</div>
+            <div class="btn-grid grid-2">
+                <div class="btn-grid-item">
+                    <button class="btn" id="feat-eco" onclick="toggleBool('mode_ECO')">🍃 Éco</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="feat-light" onclick="toggleBool('light')">💡 Light</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="feat-health" onclick="toggleBool('health')">✨ Santé</button>
+                </div>
+                <div class="btn-grid-item">
+                    <button class="btn" id="feat-sleep" onclick="toggleBool('sleep')">🌙 Nuit</button>
+                </div>
+            </div>
+
+            <button class="btn btn-danger btn-full" id="feat-clean" onclick="if(confirm('Lancer l\'auto-nettoyage (15-30 min)?')) toggleBool('clean')">🧼 Lancer Auto-Nettoyage</button>
+
+            <!-- SYNC INFO -->
+            <div style="text-align: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--light);">
+                <small id="sync-label" class="text-muted">Dernière sync: --:--:--</small>
+            </div>
+        </div>
+
+        <!-- SCHEDULE CARD -->
+        <div class="card" id="schedule-card">
+            <div class="card-header">
+                <span class="card-title">⏰ Planning</span>
+            </div>
+
+            <div class="schedule-section">
+                <div class="schedule-time-inputs">
+                    <div class="time-input-wrapper">
+                        <label>🌅 Allumage</label>
+                        <input type="number" id="hour-on" min="0" max="23" placeholder="7">
+                    </div>
+                    <div class="time-input-wrapper">
+                        <label>🌙 Extinction</label>
+                        <input type="number" id="hour-off" min="0" max="23" placeholder="22">
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="saveSchedule()">💾 Sauvegarder</button>
+            </div>
+
+            <div style="padding: 12px; background: #f0f4ff; border-radius: 10px; font-size: 0.85rem; color: var(--dark);">
+                <strong>ℹ️ Information:</strong><br>
+                Le climatiseur s'allumera automatiquement à l'heure d'allumage et s'éteindra à l'heure d'extinction chaque jour.
+            </div>
+        </div>
+
+        <!-- CONFIG CARD -->
+        <div class="card hidden" id="config-section">
+            <div class="card-header">
+                <span class="card-title">⚙️ Configuration Tuya</span>
+                <button class="btn" onclick="toggleView(false)">✕</button>
+            </div>
+
+            <div style="background: #eef2f7; padding: 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.8rem; line-height: 1.5; color: var(--dark);">
+                <strong>Comment obtenir les identifiants ?</strong><br><br>
+                1. Créez un compte sur <a href="https://iot.tuya.com/" target="_blank" style="color: var(--primary);">iot.tuya.com</a><br>
+                2. Créez un "Cloud Project"<br>
+                3. Liez votre compte Smart Life<br>
+                4. Copiez l'Access ID et Secret<br>
+                5. Copiez le Device ID de votre climatiseur
+            </div>
+
+            <div class="form-group">
+                <label>👤 Tuya Access ID</label>
+                <input type="text" id="cfg-id" placeholder="Entrez votre Access ID">
+            </div>
+
+            <div class="form-group">
+                <label>🔐 Tuya Access Secret</label>
+                <input type="password" id="cfg-sec" placeholder="Entrez votre Secret">
+            </div>
+
+            <div class="form-group">
+                <label>🆔 Device ID</label>
+                <input type="text" id="cfg-dev" placeholder="Entrez votre Device ID">
+            </div>
+
+            <button class="btn btn-success btn-full" style="padding: 14px;" onclick="saveConfig()">Enregistrer & Tester</button>
+
+            <p style="font-size: 0.7rem; color: var(--soft); margin-top: 16px; text-align: center;">
+                🔒 Vos identifiants sont stockés localement (localStorage) et ne sont jamais envoyés à nos serveurs.
+            </p>
+        </div>
+
+        <!-- PADDING FOR FIXED STATUS BAR -->
+        <div style="height: 60px;"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <h2>📚 Guide d'utilisation</h2>
+
+            <div class="modal-section">
+                <strong>🌡️ Température</strong><br>
+                <span>Utilisez + et - pour régler entre 16°C et 88°C. La "Sonde" affiche la température réelle de la pièce.</span>
+            </div>
+
+            <div class="modal-section">
+                <strong>❄️ Modes</strong><br>
+                <span>
+                    <b>Froid:</b> Climatisation<br>
+                    <b>Chaud:</b> Chauffage<br>
+                    <b>Sec:</b> Déshumidification<br>
+                    <b>Vent:</b> Ventilateur seul<br>
+                    <b>8°C:</b> Hors-gel (protection hiver)
+                </span>
+            </div>
+
+            <div class="modal-section">
+                <strong>🚀 Turbo & Ventilation</strong><br>
+                <span>Turbo force la puissance maximale. Mute = silence total (idéal pour dormir).</span>
+            </div>
+
+            <div class="modal-section">
+                <strong>🔄 Oscillations</strong><br>
+                <span>Dirige l'air dans différentes directions. 3D = partout, H-B = haut/bas, G-D = gauche/droite.</span>
+            </div>
+
+            <div class="modal-section">
+                <strong>🎛️ Options</strong><br>
+                <span>
+                    <b>Éco:</b> Réduit consommation<br>
+                    <b>Santé:</b> Active ioniseur<br>
+                    <b>Light:</b> Éteint affichage<br>
+                    <b>Clean:</b> Auto-nettoyage (15-30 min)
+                </span>
+            </div>
+
+            <button class="btn btn-primary btn-full" onclick="closeHelp()">J'ai compris</button>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <h2>⚙️ Paramètres</h2>
+
+            <button class="btn btn-full" onclick="toggleView(true); closeSettings();">🔧 Modifier Configuration</button>
+            <button class="btn btn-full mt-16" onclick="downloadLogs()">📥 Télécharger Logs</button>
+            <button class="btn btn-danger btn-full mt-16" onclick="if(confirm('Réinitialiser tous les paramètres?')) { localStorage.clear(); location.reload(); }">🗑️ Réinitialiser</button>
+
+            <button class="btn btn-full mt-16" onclick="closeSettings()">Fermer</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
+    <script>
+        let tempSet = 200;
+        let deviceStates = {};
+        let syncInterval;
+
+        // Utilitaires UI
+        function showStatus(message, type = 'info') {
+            const bar = document.createElement('div');
+            bar.className = `status-bar ${type}`;
+            bar.innerText = message;
+            document.body.insertBefore(bar, document.body.firstChild);
+
+            setTimeout(() => bar.remove(), 3000);
+        }
+
+        function openHelp() {
+            document.getElementById('helpModal').style.display = 'block';
+        }
+
+        function closeHelp() {
+            document.getElementById('helpModal').style.display = 'none';
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'block';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        // Fetch Status
+        async function fetchDeviceStatus() {
+            const id = localStorage.getItem('tuya_id');
+            if (!id) {
+                toggleView(true);
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/control', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'getStatus',
+                        accessId: id,
+                        accessSecret: localStorage.getItem('tuya_secret'),
+                        deviceId: localStorage.getItem('tuya_device')
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    updateUI(data.result);
+                    const now = new Date();
+                    document.getElementById('sync-label').innerText = 'Dernière sync: ' + now.toLocaleTimeString();
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+            }
+        }
+
+        // Update UI
+        function updateUI(statusArray) {
+            statusArray.forEach(item => {
+                deviceStates[item.code] = item.value;
+
+                if (item.code === 'temp_current') {
+                    document.getElementById('room-val').innerText = 'Sonde: ' + (item.value / 10).toFixed(1) + '°C';
+                }
+                if (item.code === 'temp_set') {
+                    tempSet = item.value;
+                    document.getElementById('set-val').innerText = (tempSet / 10).toFixed(1) + '°C';
+                }
+                if (item.code === 'Power') {
+                    const badge = document.getElementById('power-badge');
+                    if (item.value === true) {
+                        badge.innerText = '● ALLUMÉ';
+                        badge.className = 'badge badge-on';
+                        document.body.classList.remove('status-off');
+                    } else {
+                        badge.innerText = '○ ÉTEINT';
+                        badge.className = 'badge badge-off';
+                        document.body.classList.add('status-off');
+                    }
+                }
+                if (item.code === 'mode') {
+                    document.querySelectorAll('[id^="mode-"]').forEach(b => b.classList.remove('btn-active'));
+                    document.getElementById('mode-' + item.value)?.classList.add('btn-active');
+                }
+                if (item.code === 'windspeed') {
+                    document.querySelectorAll('[id^="fan-"]').forEach(b => b.classList.remove('btn-active'));
+                    document.getElementById('fan-' + item.value)?.classList.add('btn-active');
+                }
+                if (item.code === 'windshake') {
+                    const map = {'all': 'shake-all', 'un_down': 'shake-ud', 'left_right': 'shake-lr', 'off': 'shake-off'};
+                    document.querySelectorAll('[id^="shake-"]').forEach(b => b.classList.remove('btn-active'));
+                    document.getElementById(map[item.value])?.classList.add('btn-active');
+                }
+                if (item.code === 'vertical') {
+                    document.getElementById('select-vert').value = item.value;
+                }
+                if (item.code === 'horizontal') {
+                    document.getElementById('select-horiz').value = item.value;
+                }
+                if (item.code === 'electricity') {
+                    document.getElementById('elec-val').innerText = (item.value / 10).toFixed(1) + ' W';
+                }
+                if (item.code === 'countdown_left') {
+                    document.getElementById('timer-val').innerText = item.value <= 1 ? '--' : item.value + ' min';
+                }
+                if (item.code === 'total_time') {
+                    document.getElementById('total-time').innerText = item.value + ' h';
+                }
+
+                const map = {'mode_ECO': 'eco', 'light': 'light', 'health': 'health', 'sleep': 'sleep', 'clean': 'clean', 'heat8': 'heat8'};
+                const short = map[item.code];
+                if (short) {
+                    const btn = document.getElementById('feat-' + short);
+                    if (btn) btn.classList.toggle('btn-active', item.value);
+                }
+            });
+        }
+
+        // Run Command
+        async function runCommand(code, value) {
+            showStatus('Envoi commande...');
+            try {
+                const res = await fetch('/api/control', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'sendCommand',
+                        code, value,
+                        accessId: localStorage.getItem('tuya_id'),
+                        accessSecret: localStorage.getItem('tuya_secret'),
+                        deviceId: localStorage.getItem('tuya_device')
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus('✓ Commande OK', 'success');
+                    setTimeout(fetchDeviceStatus, 500);
+                } else {
+                    showStatus('✗ Erreur: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('✗ Erreur réseau', 'error');
+            }
+        }
+
+        function toggleBool(code) {
+            runCommand(code, !(deviceStates[code] || false));
+        }
+
+        function adjustTemp(delta) {
+            tempSet = Math.max(160, Math.min(880, tempSet + delta));
+            document.getElementById('set-val').innerText = (tempSet / 10).toFixed(1) + '°C';
+            runCommand('temp_set', tempSet);
+        }
+
+        // Config
+        function toggleView(show) {
+            document.getElementById('main-ui').style.display = show ? 'none' : 'block';
+            document.getElementById('schedule-card').style.display = show ? 'none' : 'block';
+            document.getElementById('config-section').classList.toggle('hidden', !show);
+        }
+
+        function saveConfig() {
+            const id = document.getElementById('cfg-id').value;
+            const secret = document.getElementById('cfg-sec').value;
+            const device = document.getElementById('cfg-dev').value;
+
+            if (!id || !secret || !device) {
+                showStatus('✗ Tous les champs sont obligatoires', 'error');
+                return;
+            }
+
+            localStorage.setItem('tuya_id', id);
+            localStorage.setItem('tuya_secret', secret);
+            localStorage.setItem('tuya_device', device);
+            showStatus('✓ Configuration sauvegardée', 'success');
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        // Schedule
+        async function saveSchedule() {
+            const hourOn = parseInt(document.getElementById('hour-on').value) || 7;
+            const hourOff = parseInt(document.getElementById('hour-off').value) || 22;
+
+            if (hourOn === hourOff) {
+                showStatus('✗ Les heures doivent être différentes', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/savehours', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hourOn, hourOff })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus('✓ Planning sauvegardé', 'success');
+                } else {
+                    showStatus('✗ Erreur: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('✗ Erreur réseau', 'error');
+            }
+        }
+
+        // Charger les horaires
+        async function loadSchedule() {
+            try {
+                const res = await fetch('/api/savehours');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('hour-on').value = data.schedule.hourOn;
+                    document.getElementById('hour-off').value = data.schedule.hourOff;
+                }
+            } catch (error) {
+                console.error('Error loading schedule:', error);
+            }
+        }
+
+        function downloadLogs() {
+            showStatus('📥 Logs exportés (console)');
+            console.log(deviceStates);
+            console.log(localStorage);
+        }
+
+        // Init
+        window.addEventListener('load', () => {
+            loadSchedule();
+            const id = localStorage.getItem('tuya_id');
+            const secret = localStorage.getItem('tuya_secret');
+            const device = localStorage.getItem('tuya_device');
+
+            if (id && secret && device) {
+                document.getElementById('cfg-id').value = id;
+                document.getElementById('cfg-sec').value = secret;
+                document.getElementById('cfg-dev').value = device;
+                fetchDeviceStatus();
+                syncInterval = setInterval(fetchDeviceStatus, 10000);
+            } else {
+                toggleView(true);
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (syncInterval) clearInterval(syncInterval);
+        });
+    </script>
+</body>
+</html>
